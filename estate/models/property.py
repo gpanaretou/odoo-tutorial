@@ -5,13 +5,13 @@ class Property(models.Model):
     _description = "Estate Property"
     _order = "sequence"
 
-    name = fields.Char('Plan Name', required=True, translate=True)
+    name = fields.Char('Title', required=True, translate=True)
     description = fields.Text('Description of the Estate', required=True, translate=True)
     postcode = fields.Char(required=True)
-    date_availability = fields.Date(required=False)
+    date_availability = fields.Date(required=False, copy=False, default=fields.Date.today())
     expected_price = fields.Float('Expected Price', required=True)
-    selling_price = fields.Float('Selling Price', required=True)
-    bedrooms = fields.Integer('Bedrooms', required=True)
+    selling_price = fields.Float('Selling Price', readonly=True, copy=False)
+    bedrooms = fields.Integer('Bedrooms', required=True, default=2)
     living_area = fields.Integer('Living Area Size', required=True)
     facades = fields.Integer('Facades', required=False)
     garage = fields.Boolean('Garage', required=True)
@@ -23,7 +23,16 @@ class Property(models.Model):
                                                      ('west', 'West')]
                                         )
     sequence = fields.Integer('Sequence', default=10)
-    
+
+    state = fields.Selection(selection=[('new', 'New'),
+                                        ('offer', 'Offer'),
+                                        ('received', 'Received'),
+                                        ('offer_accepted', 'Offer Accepted'),
+                                        ('sold', 'Sold'),
+                                        ('cancelled', 'Cancelled')],
+                                        required=True, copy=False, default='new')
+    active = fields.Boolean(default=False)
+
     _sql_constraints = [
             ('check_price', 'CHECK(price > 0)', 'Price must be larger than 0.'),
         ]
