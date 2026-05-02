@@ -65,4 +65,22 @@
   </record> 
 
 
+  <record id="view_estate_property_search" model="ir.ui.view">
+      <field name="name">estate.property.search</field>
+      <field name="model">estate.property</field>
+      <field name="arch" type="xml">
+          <search string="Property">
+            <field name="postcode" string="Postcode"/>
+            <separator/>
+            <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+            <filter string="New" name="state" domain="[('state', '=', 'New')]"/>
+            <filter string="Offer Received" name="state" domain="[('state', '=', 'offer_received')]"/>
+            <group expand="1" string="Group By">
+              <filter string="Postcode" name="postcode" context="{'group_by':'postcode'}"/>            
+            </group>
+          </search>
+      </field>
+  </record>
+
+
 </odoo>
