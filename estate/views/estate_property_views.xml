@@ -70,7 +70,13 @@
       <field name="model">estate.property</field>
       <field name="arch" type="xml">
           <search string="Property">
+            <field name="name" string="Title"/>
             <field name="postcode" string="Postcode"/>
+            <field name="expected_price" string="Expected Price"/>
+            <field name="bedrooms" string="Bedrooms"/>
+            <field name="living_area" string="Living area (sqm)"/>
+            <field name="facades" string="Facades"/>
+            
             <separator/>
             <filter string="Active" name="active" domain="[('active', '=', True)]"/>
             <filter string="New" name="state" domain="[('state', '=', 'New')]"/>
