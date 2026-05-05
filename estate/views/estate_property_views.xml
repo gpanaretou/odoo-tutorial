@@ -57,8 +57,14 @@
                   <field name="garden_orientation"/>
                 </group> 
               </page>
-            </notebook>
-          
+
+              <page string="Other Info">
+                <group>
+                  <!-- <field name="property_type"/> -->
+                </group>
+              </page>
+            </notebook>     
+
           </sheet>
         </form>
       </field>
@@ -66,26 +72,24 @@
 
 
   <record id="view_estate_property_search" model="ir.ui.view">
-      <field name="name">estate.property.search</field>
-      <field name="model">estate.property</field>
-      <field name="arch" type="xml">
-          <search string="Property">
-            <field name="name" string="Title"/>
-            <field name="postcode" string="Postcode"/>
-            <field name="expected_price" string="Expected Price"/>
-            <field name="bedrooms" string="Bedrooms"/>
-            <field name="living_area" string="Living area (sqm)"/>
-            <field name="facades" string="Facades"/>
-            
-            <separator/>
-            <filter string="Active" name="active" domain="[('active', '=', True)]"/>
-            <filter string="New" name="state" domain="[('state', '=', 'New')]"/>
-            <filter string="Offer Received" name="state" domain="[('state', '=', 'offer_received')]"/>
-            <group expand="1" string="Group By">
-              <filter string="Postcode" name="postcode" context="{'group_by':'postcode'}"/>            
-            </group>
-          </search>
-      </field>
+    <field name="name">estate.property.search</field>
+    <field name="model">estate.property</field>
+    <field name="arch" type="xml">
+        <search string="Property">
+          <field name="name" string="Title"/>
+          <field name="postcode" string="Postcode"/>
+          <field name="expected_price" string="Expected Price"/>
+          <field name="bedrooms" string="Bedrooms"/>
+          <field name="living_area" string="Living area (sqm)"/>
+          <field name="facades" string="Facades"/>
+          
+          <separator/>
+          <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+          <filter string="New" name="state_new" domain="[('state', '=', 'New')]"/>
+          <filter string="Offer Received" name="state_offer_received" domain="[('state', '=', 'offer_received')]"/>
+          <filter string="Postcode" name="group_by_postcode" context="{'group_by':'postcode'}"/>
+        </search>
+    </field>
   </record>
 
 

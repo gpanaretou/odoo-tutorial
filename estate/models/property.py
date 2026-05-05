@@ -33,6 +33,9 @@ class Property(models.Model):
                                         required=True, copy=False, default='new')
     active = fields.Boolean(default=False)
 
+    # relations
+    property_type_id = fields.Many2one("res.property.type", string="Property Type")
+
     _sql_constraints = [
             ('check_price', 'CHECK(price > 0)', 'Price must be larger than 0.'),
         ]
