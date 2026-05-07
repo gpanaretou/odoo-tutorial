@@ -29,10 +29,12 @@
           <sheet>
 
             <div classs="oe_title">
-              <h1 class="mb32"><field name="name"/></h1>
+              <h1 class="mb16"><field name="name"/></h1>
             </div>
 
+
             <group>
+              <field class="mb16" name="tag_ids" widget="many2many_tags"/>
               <group>
                 <field name="property_type_id"/>
                 <field name="postcode"/>
@@ -59,9 +61,20 @@
                 </group> 
               </page>
 
+              <page string="Offers">
+                <field name="offer_ids">
+                  <list>
+                    <field name="price"/>
+                    <field name="partner_id"/>
+                    <field name="status"/>
+                  </list>
+                </field>
+              </page>
+
               <page string="Other Info">
                 <group>
-                  <!-- <field name="property_type"/> -->
+                  <field name="buyer_id"/>
+                  <field name="salesperson_id"/>
                 </group>
               </page>
             </notebook>     
