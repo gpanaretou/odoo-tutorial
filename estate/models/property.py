@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, exceptions
 
 class Property(models.Model):
     _name = "estate.property"
@@ -68,6 +68,23 @@ class Property(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = None
+
+    def action_sold(self):
+        if self.state == "cancelled":
+            raise exceptions.UserError("A cancelled property cannot be sold")
+        elif self.offer_ids is None:
+            raise exceptions.UserError("No offers exist for this property")
+        else:
+            self.state = "sold"
+        return True
+
+    def action_cancelled(self):
+        if self.state == "sold" or self.offer_ids is None:
+            raise exceptions.UserError("A sold property cannot be cancelled")
+        else:
+            self.state = "cancelled"
+
+        return True
 
     _sql_constraints = [
             ('check_price', 'CHECK(price > 0)', 'Price must be larger than 0.'),

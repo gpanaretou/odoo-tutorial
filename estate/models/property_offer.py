@@ -1,5 +1,7 @@
 from datetime import timedelta
+import pdb
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 class PropertyOffer(models.Model):
     _name = "estate.property.offer"
@@ -35,9 +37,17 @@ class PropertyOffer(models.Model):
 
     def action_accept_offer(self):
         self.ensure_one()
+        if 'accepted' in self.property_id.offer_ids.mapped('status'):
+            raise UserError("An offer was already accepted")
         self.status = 'accepted'
         self.property_id.state = 'offer_accepted'
+        self.property_id.selling_price = self.price
+        self.property_id.buyer_id = self.partner_id
+        return True
 
     def action_refuse_offer(self):
         self.ensure_one()
         self.status = 'refused'
+        self.property_id.selling_price = 0
+        self.property_id.buyer_id = None
+        return True

@@ -27,6 +27,11 @@
       <field name="arch" type="xml">
         <form string="Property">
 
+          <header>
+            <button name="action_sold" string="Property sold" type="object"/>
+            <button name="action_cancelled" string="Property cancelled" type="object"/>
+          </header>
+
           <sheet>
             <div classs="oe_title">
               <h1 class="mb16"><field name="name"/></h1>
@@ -36,6 +41,7 @@
             <group>
               <field class="mb16" name="tag_ids" widget="many2many_tags"/>
               <group>
+                <field name="state"/>
                 <field name="property_type_id"/>
                 <field name="postcode"/>
                 <field name="date_availability"/>
@@ -71,9 +77,9 @@
                     <field name="validity"/>
                     <field name="date_deadline"/>
                     <button name="action_accept_offer" type="object"
-                      icon="fa-check" class="text-success"/>
+                      icon="fa-check" class="text-success" string="accept offer"/>
                     <button name="action_refuse_offer" type="object"
-                      icon="fa-times" class="text-danger"/>
+                      icon="fa-times" class="text-danger" string="refuse offer"/>
                     <field name="status"/>
                   </list>
                 </field>
