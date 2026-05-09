@@ -43,6 +43,7 @@
 
               <group>
                 <field name="expected_price"/>
+                <field name="best_price"/>
                 <field name="selling_price"/>
               </group>
             </group>
@@ -58,6 +59,7 @@
                   <field name="garden"/>
                   <field name="garden_area"/>
                   <field name="garden_orientation"/>
+                  <field name="total_area"/>
                 </group> 
               </page>
 
@@ -67,6 +69,7 @@
                     <field name="price"/>
                     <field name="partner_id"/>
                     <field name="status"/>
+                    <field name="date_deadline"/>
                   </list>
                 </field>
               </page>
