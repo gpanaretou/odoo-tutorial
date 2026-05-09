@@ -69,7 +69,6 @@ class Property(models.Model):
             self.garden_area = 0
             self.garden_orientation = None
 
-
     _sql_constraints = [
             ('check_price', 'CHECK(price > 0)', 'Price must be larger than 0.'),
         ]

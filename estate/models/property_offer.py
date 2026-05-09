@@ -32,3 +32,12 @@ class PropertyOffer(models.Model):
     def _inverse_date_deadline(self):
         for record in self:
             self.date_deadline = record.date_deadline + record.validity
+
+    def action_accept_offer(self):
+        self.ensure_one()
+        self.status = 'accepted'
+        self.property_id.state = 'offer_accepted'
+
+    def action_refuse_offer(self):
+        self.ensure_one()
+        self.status = 'refused'
