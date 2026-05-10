@@ -58,3 +58,17 @@ class PropertyOffer(models.Model):
         self.property_id.selling_price = 0
         self.property_id.buyer_id = None
         return True
+    
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            property_id = vals.get('property_id')
+            if not property_id:
+                continue
+            prop = self.env['estate.property'].browse(property_id)
+            max_price = max(prop.offer_ids.mapped('price'), default=0)
+            if vals.get('price', 0) < max_price:
+                raise UserError('Cannot create an offer with a lower price than the current highest price')
+            if prop.state == 'new':
+                prop.state = 'offer_received'
+        return super().create(vals_list)

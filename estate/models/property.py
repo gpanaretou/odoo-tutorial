@@ -105,3 +105,12 @@ class Property(models.Model):
 
         return True
     
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new_or_cancelled(self):
+        for record in self:
+            if record.state not in ['new', 'cancelled']:
+                raise UserError('Cannot delete a listing that is not New or Cancelled')
+
+
+    
