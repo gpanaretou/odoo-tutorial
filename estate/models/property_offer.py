@@ -1,11 +1,11 @@
 from datetime import timedelta
-import pdb
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 class PropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Offers on properties"
+    _order = "price desc"
 
     price = fields.Float("Price", required=True)
     status = fields.Selection(
@@ -24,6 +24,12 @@ class PropertyOffer(models.Model):
     # relationships
     partner_id = fields.Many2one("res.partner", string="Partner")
     property_id = fields.Many2one("estate.property", string="Property")
+    property_type_id = fields.Many2one(related="property_id.property_type_id", store=True)
+
+    _check_price = models.Constraint(
+        'CHECK(price >= 0)',
+        'Offer price must be greater than 0'
+    )
 
     @api.depends("validity", "create_date")
     def _compute_date_deadline(self):
@@ -33,7 +39,8 @@ class PropertyOffer(models.Model):
 
     def _inverse_date_deadline(self):
         for record in self:
-            self.date_deadline = record.date_deadline + record.validity
+            base = record.create_date.date() if record.create_date else fields.Date.today()
+            record.validity = (record.date_deadline - base).days
 
     def action_accept_offer(self):
         self.ensure_one()

@@ -1,9 +1,11 @@
-from odoo import api, fields, models, exceptions
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 class Property(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
-    _order = "sequence"
+    _order = "id desc"
 
     name = fields.Char('Title', required=True, translate=True)
     description = fields.Text('Description of the Estate', required=True, translate=True)
@@ -26,12 +28,12 @@ class Property(models.Model):
 
     state = fields.Selection(selection=[('new', 'New'),
                                         ('offer', 'Offer'),
-                                        ('received', 'Received'),
+                                        ('offer_received', 'Offer Received'),
                                         ('offer_accepted', 'Offer Accepted'),
                                         ('sold', 'Sold'),
                                         ('cancelled', 'Cancelled')],
                                         required=True, copy=False, default='new')
-    active = fields.Boolean(default=False)
+    active = fields.Boolean(default=True)
 
     total_area = fields.Integer("Total area", 
                                 compute="_compute_total_area")
@@ -50,9 +52,26 @@ class Property(models.Model):
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
     buyer_id = fields.Many2one("res.partner", string="Buyer", copy=False)
     salesperson_id = fields.Many2one("res.users", string="Salesperson", default=lambda self: self.env.user)
-
     tag_ids = fields.Many2many("estate.property.tag", string="Tags")
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
+
+    _check_selling_price = models.Constraint(
+        'CHECK(selling_price >=0)',
+        'Selling price must be greater than 0'
+    )
+
+    _check_expected_price = models.Constraint(
+        'CHECK(expected_price >=0)',
+        'Expected price must be greater than 0'
+    )
+
+    @api.constrains('selling_price')
+    def _check_selling_price_against_expected_price(self):
+        if not float_is_zero(self.selling_price, precision_digits=2):
+            price_comparison = float_compare(self.expected_price, self.selling_price*0.9, precision_rounding=2)
+
+            if price_comparison > 0:
+                raise ValidationError("Selling price is less than 90% of expected price")
 
 
     @api.depends("offer_ids.price")
@@ -71,21 +90,18 @@ class Property(models.Model):
 
     def action_sold(self):
         if self.state == "cancelled":
-            raise exceptions.UserError("A cancelled property cannot be sold")
+            raise UserError("A cancelled property cannot be sold")
         elif self.offer_ids is None:
-            raise exceptions.UserError("No offers exist for this property")
+            raise UserError("No offers exist for this property")
         else:
             self.state = "sold"
         return True
 
     def action_cancelled(self):
         if self.state == "sold" or self.offer_ids is None:
-            raise exceptions.UserError("A sold property cannot be cancelled")
+            raise UserError("A sold property cannot be cancelled")
         else:
             self.state = "cancelled"
 
         return True
-
-    _sql_constraints = [
-            ('check_price', 'CHECK(price > 0)', 'Price must be larger than 0.'),
-        ]
+    
