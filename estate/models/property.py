@@ -68,9 +68,9 @@ class Property(models.Model):
     @api.constrains('selling_price')
     def _check_selling_price_against_expected_price(self):
         if not float_is_zero(self.selling_price, precision_digits=2):
-            price_comparison = float_compare(self.expected_price, self.selling_price*0.9, precision_rounding=2)
+            price_comparison = float_compare(self.selling_price, self.expected_price * 0.9, precision_rounding=2)
 
-            if price_comparison > 0:
+            if price_comparison < 0:
                 raise ValidationError("Selling price is less than 90% of expected price")
 
 
